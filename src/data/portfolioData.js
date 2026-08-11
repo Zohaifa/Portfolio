@@ -22,7 +22,7 @@ export const portfolioData = {
   bio: {
     title: 'About Me',
     paragraphs: [
-      '6th CSE student with a passion for the process of breaking problems down wisely and solving it precisely',
+      '7th semester CSE student with a passion for the process of breaking problems down wisely and solving it precisely',
       'Looking for a platform to challenge and develop my skills while also contributing to something that matters in the world',
 
     ],
@@ -128,6 +128,12 @@ export const portfolioData = {
         organization: 'IIUC CPS',
         description: 'Intra University Junior Programming Contest',
         icon: 'award',
+      },
+      {
+        title: 'IIUC Intra University Datathon Champion',
+        organization: 'IIUC DES',
+        description: 'An Intra University Datathon contest focused on Disaster Severity Classification based on Texts and Images',
+        icon: 'bar-chart',
       },
     //   {
     //     title: 'Hackathon Winner',
