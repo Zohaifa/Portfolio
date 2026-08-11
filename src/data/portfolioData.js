@@ -34,39 +34,36 @@ export const portfolioData = {
   skills: {
     title: 'Skills & Expertise',
     subtitle: 'A comprehensive overview of my technical capabilities',
-    blocks: [
+    cardTitle: 'Skills',
+    items: [
+      { name: 'JavaScript', level: 92 },
+      { name: 'Node.js', level: 88 },
+      { name: 'Express.js', level: 98 },
+      { name: 'Tailwind CSS', level: 90 },
+      { name: 'Git & GitHub', level: 85 },
+      { name: 'Prisma', level: 95 },
+      { name: 'React.js', level: 60 },
+      { name: 'TypeScript', level: 78 },
+      { name: 'PostgreSQL', level: 85 },
+      { name: 'Django', level: 70 },
+      { name: 'Flutter', level: 30 },
+      { name: 'Docker', level: 23 },
+      { name: 'Kubernetes', level: 15 },
+      { name: 'Nginx', level: 5 },
+    ],
+  },
+  workExperience: {
+    title: 'Work Experience',
+    entries: [
       {
-        title: 'Mastery',
-        icon: 'mastery',
-        items: [
-            { name: 'JavaScript', level: 92 },
-            { name: 'Node.js', level: 88 },
-            { name: 'Express.js', level: 98 },
-            { name: 'Tailwind CSS', level: 90 },
-            { name: 'Git & Github', level: 85 },
-            { name: 'Prisma', level: 95 },
-
-        ],
-      },
-      {
-        title: 'Experience',
-        icon: 'experience',
-        items: [
-            { name: 'React.js', level: 60 },
-            { name: 'TypeScript', level: 78 },
-            { name: 'PostgreSQL', level: 85 },
-            { name: 'Django', level: 70 },
-        ],
-      },
-      {
-        title: 'Aspiration',
-        icon: 'aspiration',
-        items: [
-            { name: 'Flutter', level: 30 },
-            { name: 'Docker', level: 23 },
-            { name: 'Kubernetics', level: 15 },
-            { name: 'Nginx', level: 5 },
-
+        role: 'Full Stack Junior Intern Officer',
+        company: 'Basic Crave Pvt Ltd.',
+        period: 'March 2026 - Present',
+        location: 'Chittagong, Bangladesh',
+        description: '',
+        highlights: [
+          // 'Highlight a measurable contribution',
+          // 'Mention key technologies or ownership areas',
         ],
       },
     ],

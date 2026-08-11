@@ -54,7 +54,11 @@ const SkillCard = ({ title, skillItems, icon }) => (
 );
 
 const Skills = () => {
-  const { skills: skillsSection } = portfolioData;
+  const { skills: skillsSection, workExperience } = portfolioData;
+  const mergedItems = skillsSection.items
+    || skillsSection.blocks?.flatMap((block) => block.items || [])
+    || [];
+  const experienceEntries = workExperience?.entries || [];
 
   return (
     <section className="bg-black text-white py-20 px-6">
@@ -68,15 +72,60 @@ const Skills = () => {
           <p className="text-gray-400 text-lg">{skillsSection.subtitle}</p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8">
-          {skillsSection.blocks.map((block) => (
+        <div className="grid md:grid-cols-2 gap-8">
+          <div>
             <SkillCard
-              key={block.title}
-              title={block.title}
-              skillItems={block.items}
-              icon={<SkillIcon type={block.icon} />}
+              title={skillsSection.cardTitle || 'Skills'}
+              skillItems={mergedItems}
+              icon={<SkillIcon type="mastery" />}
             />
-          ))}
+          </div>
+
+          <div>
+            <div className="flex items-center gap-3 mb-8">
+              <SkillIcon type="experience" />
+              <h3 className="text-3xl font-bold bg-gradient-to-r from-sky-400 to-blue-600 bg-clip-text text-transparent">
+                {workExperience?.title || 'Work Experience'}
+              </h3>
+            </div>
+
+            <div className="space-y-4">
+              {experienceEntries.length > 0 ? (
+                experienceEntries.map((experience, index) => (
+                  <div
+                    key={index}
+                    className="group relative bg-gradient-to-br from-gray-800 to-gray-900 p-6 rounded-lg border border-sky-500/30 hover:border-sky-500 transition-all duration-300 shadow-lg hover:shadow-sky-500/20 overflow-hidden"
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <div>
+                        <h4 className="text-lg font-bold text-white">{experience.role}</h4>
+                        <p className="text-sky-400 text-sm font-medium">{experience.company}</p>
+                      </div>
+                      <span className="px-3 py-1 bg-sky-500/10 text-sky-400 text-sm rounded-full border border-sky-500/30 whitespace-nowrap">
+                        {experience.period}
+                      </span>
+                    </div>
+                    {experience.location && (
+                      <p className="text-gray-400 text-sm mb-2">{experience.location}</p>
+                    )}
+                    <div className="text-gray-300 text-sm space-y-1">
+                      <p>{experience.description}</p>
+                      {experience.highlights && experience.highlights.length > 0 && (
+                        <ul className="list-disc list-inside text-gray-400">
+                          {experience.highlights.map((highlight, highlightIndex) => (
+                            <li key={highlightIndex}>{highlight}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-gray-900 to-transparent pointer-events-none group-hover:opacity-0 transition-opacity duration-300" />
+                  </div>
+                ))
+              ) : (
+                <p className="text-gray-400">Add work experience entries in portfolioData.js to display them here.</p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>
