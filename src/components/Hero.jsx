@@ -52,7 +52,7 @@ const SocialIcon = ({ type }) => {
 };
 
 const Hero = () => {
-  const { personal, contact, socialLinks, bio } = portfolioData;
+  const { personal, contact, workExperience, socialLinks, bio } = portfolioData;
   const [isGeneratingCv, setIsGeneratingCv] = useState(false);
   const contactItems = [
     { type: 'email', value: contact.email, href: `mailto:${contact.email}` },
@@ -83,6 +83,7 @@ const Hero = () => {
 
     setIsGeneratingCv(true);
 
+
     try {
       const pdf = new jsPDF('p', 'mm', 'a4');
       let yPosition = 20;
@@ -99,7 +100,14 @@ const Hero = () => {
       };
 
       const addText = (text, x, y, options = {}) => {
-        const { maxWidth = contentWidth, align = 'left', fontSize = 12, color = '#000000', weight = 'normal' } = options;
+        const {
+          maxWidth = contentWidth,
+          align = 'left',
+          fontSize = 12,
+          color = '#000000',
+          weight = 'normal'
+        } = options;
+
         setFont(fontSize, weight, color);
         pdf.text(text, x, y, { maxWidth, align });
       };
@@ -112,30 +120,165 @@ const Hero = () => {
       };
 
       // Header with name and role
-      addText(personal.name, margin, yPosition, { fontSize: 24, weight: 'bold', color: '#0ea5e9' });
+      addText(personal.name, margin, yPosition, {
+        fontSize: 24,
+        weight: 'bold',
+        color: '#0ea5e9'
+      });
       yPosition += 8;
-      addText(personal.role, margin, yPosition, { fontSize: 14, color: '#333333' });
+
+      addText(personal.role, margin, yPosition, {
+        fontSize: 14,
+        color: '#333333'
+      });
       yPosition += 10;
 
       // Contact info
-      const contactInfo = [contact.email, contact.phoneNum, contact.location].join(' • ');
+      const contactInfo = [
+        contact.email,
+        contact.phoneNum,
+        contact.location
+      ].join(' • ');
+
       setFont(10, 'normal', '#555555');
-      pdf.text(contactInfo, margin, yPosition, { maxWidth: contentWidth });
+      pdf.text(contactInfo, margin, yPosition, {
+        maxWidth: contentWidth
+      });
       yPosition += 12;
 
       // About section
       if (bio && bio.paragraphs && bio.paragraphs.length > 0) {
         checkNewPage(25);
-        addText('ABOUT', margin, yPosition, { fontSize: 12, weight: 'bold', color: '#0ea5e9' });
+
+        addText('ABOUT', margin, yPosition, {
+          fontSize: 12,
+          weight: 'bold',
+          color: '#0ea5e9'
+        });
         yPosition += 6;
-        
+
         bio.paragraphs.forEach((para) => {
           checkNewPage(10);
+
           const lines = pdf.splitTextToSize(para, contentWidth);
+
           setFont(10, 'normal', '#333333');
           pdf.text(lines, margin, yPosition);
+
           yPosition += lines.length * 4 + 3;
         });
+
+        yPosition += 3;
+      }
+
+      // Work Experience section
+      if (
+        portfolioData.workExperience &&
+        portfolioData.workExperience.entries &&
+        portfolioData.workExperience.entries.length > 0
+      ) {
+        checkNewPage(25);
+
+        addText(
+          portfolioData.workExperience.title || 'WORK EXPERIENCE',
+          margin,
+          yPosition,
+          {
+            fontSize: 12,
+            weight: 'bold',
+            color: '#0ea5e9'
+          }
+        );
+
+        yPosition += 6;
+
+        portfolioData.workExperience.entries.forEach((experience) => {
+          // Estimate the space needed for the entry before rendering it.
+          const highlightCount = experience.highlights?.length || 0;
+          const estimatedHeight = 14 + (highlightCount * 5) + 5;
+
+          checkNewPage(estimatedHeight);
+
+          // Job role
+          addText(experience.role, margin, yPosition, {
+            fontSize: 10,
+            weight: 'bold',
+            color: '#333333'
+          });
+          yPosition += 4;
+
+          // Company + location
+          const companyInfo = [
+            experience.company,
+            experience.location
+          ]
+            .filter(Boolean)
+            .join(' • ');
+
+          if (companyInfo) {
+            addText(companyInfo, margin, yPosition, {
+              fontSize: 9,
+              color: '#555555'
+            });
+            yPosition += 4;
+          }
+
+          // Period
+          if (experience.period) {
+            addText(experience.period, margin, yPosition, {
+              fontSize: 9,
+              color: '#777777'
+            });
+            yPosition += 4;
+          }
+
+          // Description
+          if (experience.description) {
+            const descriptionLines = pdf.splitTextToSize(
+              experience.description,
+              contentWidth
+            );
+
+            setFont(9, 'normal', '#555555');
+            pdf.text(descriptionLines, margin, yPosition);
+
+            yPosition += descriptionLines.length * 3.5 + 2;
+          }
+
+          // Highlights
+          if (
+            experience.highlights &&
+            experience.highlights.length > 0
+          ) {
+            experience.highlights.forEach((highlight) => {
+              if (!highlight) return;
+
+              checkNewPage(7);
+
+              const bulletX = margin + 2;
+              const textX = margin + 6;
+              const highlightWidth = contentWidth - 6;
+
+              // Bullet
+              setFont(9, 'normal', '#555555');
+              pdf.text('•', bulletX, yPosition);
+
+              // Highlight text
+              const highlightLines = pdf.splitTextToSize(
+                highlight,
+                highlightWidth
+              );
+
+              pdf.text(highlightLines, textX, yPosition);
+
+              yPosition += highlightLines.length * 3.5 + 1.5;
+            });
+          }
+
+          // Space between jobs
+          yPosition += 4;
+        });
+
         yPosition += 3;
       }
 
@@ -143,78 +286,156 @@ const Hero = () => {
       if (portfolioData.skills && portfolioData.skills.blocks) {
         portfolioData.skills.blocks.forEach((block) => {
           checkNewPage(25);
-          addText(block.title.toUpperCase(), margin, yPosition, { fontSize: 11, weight: 'bold', color: '#0ea5e9' });
+
+          addText(block.title.toUpperCase(), margin, yPosition, {
+            fontSize: 11,
+            weight: 'bold',
+            color: '#0ea5e9'
+          });
           yPosition += 5;
 
           block.items.forEach((skill) => {
             checkNewPage(5);
+
             setFont(10, 'normal', '#333333');
             pdf.text(`• ${skill.name}`, margin + 2, yPosition);
+
             yPosition += 4;
           });
+
           yPosition += 3;
         });
+
         yPosition += 3;
       }
 
       // Education section
       if (portfolioData.others && portfolioData.others.education) {
         checkNewPage(20);
-        addText('EDUCATION', margin, yPosition, { fontSize: 12, weight: 'bold', color: '#0ea5e9' });
+
+        addText('EDUCATION', margin, yPosition, {
+          fontSize: 12,
+          weight: 'bold',
+          color: '#0ea5e9'
+        });
         yPosition += 6;
 
         portfolioData.others.education.forEach((edu) => {
           checkNewPage(12);
-          addText(edu.degree, margin, yPosition, { fontSize: 10, weight: 'bold', color: '#333333' });
+
+          addText(edu.degree, margin, yPosition, {
+            fontSize: 10,
+            weight: 'bold',
+            color: '#333333'
+          });
           yPosition += 4;
-          addText(edu.school, margin, yPosition, { fontSize: 9, color: '#555555' });
+
+          addText(edu.school, margin, yPosition, {
+            fontSize: 9,
+            color: '#555555'
+          });
           yPosition += 4;
-          addText(`${edu.period} • ${edu.description}`, margin, yPosition, { fontSize: 9, color: '#777777' });
+
+          addText(
+            `${edu.period} • ${edu.description}`,
+            margin,
+            yPosition,
+            {
+              fontSize: 9,
+              color: '#777777'
+            }
+          );
           yPosition += 5;
         });
+
         yPosition += 5;
       }
 
       // Projects section
       if (portfolioData.projects && portfolioData.projects.cards) {
         checkNewPage(20);
-        addText('PROJECTS', margin, yPosition, { fontSize: 12, weight: 'bold', color: '#0ea5e9' });
+
+        addText('PROJECTS', margin, yPosition, {
+          fontSize: 12,
+          weight: 'bold',
+          color: '#0ea5e9'
+        });
         yPosition += 6;
 
         portfolioData.projects.cards.forEach((project) => {
           checkNewPage(15);
-          addText(project.title, margin, yPosition, { fontSize: 10, weight: 'bold', color: '#333333' });
+
+          addText(project.title, margin, yPosition, {
+            fontSize: 10,
+            weight: 'bold',
+            color: '#333333'
+          });
           yPosition += 4;
-          
-          const descLines = pdf.splitTextToSize(project.description, contentWidth);
+
+          const descLines = pdf.splitTextToSize(
+            project.description,
+            contentWidth
+          );
+
           setFont(9, 'normal', '#555555');
           pdf.text(descLines, margin, yPosition);
+
           yPosition += descLines.length * 3 + 2;
 
           const tagsText = project.tags.join(' • ');
+
           setFont(8, 'normal', '#0ea5e9');
           pdf.text(tagsText, margin, yPosition);
+
           yPosition += 4;
         });
+
         yPosition += 5;
       }
 
       // Achievements section
-      if (portfolioData.others && portfolioData.others.achievements && portfolioData.others.achievements.length > 0) {
+      if (
+        portfolioData.others &&
+        portfolioData.others.achievements &&
+        portfolioData.others.achievements.length > 0
+      ) {
         checkNewPage(20);
-        addText('ACHIEVEMENTS', margin, yPosition, { fontSize: 12, weight: 'bold', color: '#0ea5e9' });
+
+        addText('ACHIEVEMENTS', margin, yPosition, {
+          fontSize: 12,
+          weight: 'bold',
+          color: '#0ea5e9'
+        });
         yPosition += 6;
 
         portfolioData.others.achievements.forEach((achievement) => {
           checkNewPage(10);
-          addText(achievement.title, margin, yPosition, { fontSize: 10, weight: 'bold', color: '#333333' });
+
+          addText(achievement.title, margin, yPosition, {
+            fontSize: 10,
+            weight: 'bold',
+            color: '#333333'
+          });
           yPosition += 4;
-          addText(`${achievement.organization} • ${achievement.description}`, margin, yPosition, { fontSize: 9, color: '#555555' });
+
+          addText(
+            `${achievement.organization} • ${achievement.description}`,
+            margin,
+            yPosition,
+            {
+              fontSize: 9,
+              color: '#555555'
+            }
+          );
+
           yPosition += 5;
         });
       }
 
-      const fileName = `${personal.name.trim().replace(/\s+/g, '_')}_CV.pdf`;
+      const fileName = `${personal.name
+        .trim()
+        .replace(/\s+/g, '_')}_CV.pdf`;
+
       pdf.save(fileName);
     } catch (error) {
       console.error('Unable to generate CV PDF:', error);
@@ -294,9 +515,8 @@ const Hero = () => {
                       handleDownloadCv(e);
                     }
                   }}
-                  className={`${buttonClassNames[button.variant]} ${
-                    button.label === 'Download CV' && isGeneratingCv ? 'opacity-70 cursor-not-allowed' : ''
-                  }`}
+                  className={`${buttonClassNames[button.variant]} ${button.label === 'Download CV' && isGeneratingCv ? 'opacity-70 cursor-not-allowed' : ''
+                    }`}
                   aria-disabled={button.label === 'Download CV' && isGeneratingCv}
                 >
                   {button.label === 'Download CV' && isGeneratingCv ? 'Generating PDF...' : button.label}
